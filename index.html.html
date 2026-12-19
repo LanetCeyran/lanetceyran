@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>arkaoda — sadece davetli ekip</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        amberWarm: {
+                            DEFAULT: '#e5a93c',
+                            soft: 'rgba(229, 169, 60, 0.12)',
+                            hover: '#d4982b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Theme CSS Variables */
+        :root {
+            --bg-main: #f7f7f5;
+            --bg-card: #ffffff;
+            --bg-elevated: #efefec;
+            --border-subtle: #e4e4df;
+            --text-primary: #1a1a1d;
+            --text-secondary: #686870;
+            --text-muted: #9898a0;
+            --accent: #c98a1f;
+            --accent-soft: rgba(201, 138, 31, 0.10);
+            --scroll-thumb: #d4d4ce;
+        }
+        html.dark {
+            --bg-main: #121214;
+            --bg-card: #1a1a1e;
+            --bg-elevated: #222227;
+            --border-subtle: #27272c;
+            --text-primary: #e6e6e9;
+            --text-secondary: #8e8e98;
+            --text-muted: #62626c;
+            --accent: #e5a93c;
+            --accent-soft: rgba(229, 169, 60, 0.12);
+            --scroll-thumb: #2c2c33;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .bg-main { background-color: var(--bg-main); }
+        .bg-card { background-color: var(--bg-card); }
+        .bg-elevated { background-color: var(--bg-elevated); }
+        .border-subtle { border-color: var(--border-subtle); }
+        .text-primary { color: var(--text-primary); }
+        .text-secondary { color: var(--text-secondary); }
+        .text-muted { color: var(--text-muted); }
+        .text-accent { color: var(--accent); }
+        .bg-accent { background-color: var(--accent); }
+        .bg-accent-soft { background-color: var(--accent-soft); }
+
+        /* Minimalist Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--scroll-thumb);
+            border-radius: 9999px;
+        }
+
+        /* Spoiler blur reveal */
+        .spoiler-text {
+            filter: blur(5px);
+            background-color: var(--bg-elevated);
+            padding: 0 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: filter 0.2s ease, background-color 0.2s ease;
+            user-select: none;
+        }
+        .spoiler-text.revealed {
+            filter: blur(0);
+            background-color: var(--accent-soft);
+            user-select: text;
+        }
+
+        /* Subtle fade-in */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.22s ease-out forwards;
+        }
+
+        /* Custom quote styling */
+        .entry-quote {
+            border-left: 2px solid var(--accent);
+            background-color: var(--bg-elevated);
+            padding: 6px 12px;
+            border-radius: 0 6px 6px 0;
+            margin: 8px 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#e5a93c]/25 selection:text-[#e5a93c]">
+
+    <!-- Mobile Backdrop -->
+    <div id="mobile-backdrop" onclick="closeDrawer()" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] z-30 hidden lg:hidden"></div>
+
+    <!-- 1. Minimalist Top Bar -->
+    <header class="sticky top-0 z-20 h-14 bg-main/90 backdrop-blur-md border-b border-subtle px-4 lg:px-6 flex items-center justify-between gap-4">
+        <!-- Left: Logo + Mobile Menu Toggle -->
+        <div class="flex items-center gap-3 shrink-0">
+            <button onclick="toggleDrawer()" class="lg:hidden p-1.5 -ml-1.5 rounded-lg hover:bg-elevated text-secondary hover:text-primary transition-colors" aria-label="Başlıkları Aç">
+                <i data-lucide="panel-left" class="w-5 h-5"></i>
+            </button>
+            <a href="#" onclick="resetView(event)" class="flex items-center gap-2 group">
+                <span class="w-2 h-2 rounded-full bg-accent group-hover:scale-125 transition-transform"></span>
+                <span class="text-[17px] font-semibold tracking-tight text-primary">arkaoda</span>
+                <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-normal text-muted pl-1.5 border-l border-subtle">
+                    <i data-lucide="lock" class="w-3 h-3"></i> sadece davetli ekip
+                </span>
+            </a>
+        </div>
+
+        <!-- Center: Search Input -->
+        <div class="flex-1 max-w-md hidden sm:block">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                    id="search-input"
+                    type="text"
+                    oninput="handleSearch(this.value)"
+                    placeholder="başlık, kişi veya anı ara..."
+                    class="w-full bg-card border border-subtle rounded-full pl-9 pr-4 py-1.5 text-[13px] text-primary placeholder:text-muted focus:outline-none focus:border-[#e5a93c]/60 transition-colors"
+                />
+            </div>
+        </div>
+
+        <!-- Right: Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button onclick="openNewTopicModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent text-[#121214] text-xs font-semibold hover:opacity-90 transition-opacity shadow-sm">
+                <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                <span class="hidden sm:inline">yeni başlık</span>
+            </button>
+
+            <!-- DM / Messages Button -->
+            <button onclick="openDmModal()" class="p-2 rounded-full hover:bg-elevated text-secondary hover:text-primary transition-colors relative" title="Mesajlar (DM)">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span id="dm-unread-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-accent text-[#121214] text-[10px] font-bold flex items-center justify-center leading-none">0</span>
+            </button>
+
+            <!-- Notifications -->
+            <div class="relative">
+                <button onclick="toggleNotifications()" class="p-2 rounded-full hover:bg-elevated text-secondary hover:text-primary transition-colors relative" title="Bildirimler">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span id="notif-dot" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-accent"></span>
+                </button>
+                <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-72 bg-card border border-subtle rounded-xl shadow-xl overflow-hidden z-40">
+                    <div class="px-3.5 py-2.5 border-b border-subtle flex items-center justify-between">
+                        <span class="text-xs font-semibold text-primary">bildirimler</span>
+                        <button onclick="clearNotifications()" class="text-[11px] text-muted hover:text-accent transition-colors">temizle</button>
+                    </div>
+                    <div id="notif-list" class="divide-y divide-subtle max-h-64 overflow-y-auto text-xs"></div>
+                </div>
+            </div>
+
+            <!-- Theme Toggle -->
+            <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-elevated text-secondary hover:text-primary transition-colors" title="Tema Değiştir">
+                <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+            </button>
+
+            <!-- User Profile Badge -->
+            <button onclick="openProfileModal()" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-card border border-subtle hover:border-[#e5a93c]/50 transition-colors" title="Profili Düzenle">
+                <span id="header-avatar" class="w-6 h-6 rounded-full bg-accent-soft text-accent text-[11px] font-semibold flex items-center justify-center">K</span>
+                <span id="header-username" class="text-xs font-medium text-primary hidden md:inline">kaan</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main 3-Column Layout -->
+    <div class="flex-1 max-w-[1440px] w-full mx-auto flex relative">
+
+        <!-- 2. Left Sidebar: Topics / Feed -->
+        <aside id="topics-sidebar" class="fixed lg:sticky top-14 left-0 h-[calc(100vh-3.5rem)] w-[290px] xl:w-[310px] bg-main border-r border-subtle flex flex-col shrink-0 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+            <!-- Mobile Search -->
+            <div class="p-3 pb-0 sm:hidden">
+                <div class="relative">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input
+                        type="text"
+                        oninput="handleSearch(this.value)"
+                        placeholder="başlık veya anı ara..."
+                        class="w-full bg-card border border-subtle rounded-lg pl-8 pr-3 py-1.5 text-xs text-primary placeholder:text-muted focus:outline-none focus:border-[#e5a93c]/60"
+                    />
+                </div>
+            </div>
+
+            <!-- Tabs: akış / popüler / sabitlenen -->
+            <div class="px-4 pt-4 pb-2 flex items-center gap-4 border-b border-subtle text-[13px]">
+                <button onclick="setTopicFilter('akis')" data-filter="akis" class="filter-tab pb-2 -mb-[9px] font-medium border-b-2 border-[#e5a93c] text-primary transition-colors">akış</button>
+                <button onclick="setTopicFilter('populer')" data-filter="populer" class="filter-tab pb-2 -mb-[9px] font-medium border-b-2 border-transparent text-secondary hover:text-primary transition-colors">popüler</button>
+                <button onclick="setTopicFilter('sabitlenen')" data-filter="sabitlenen" class="filter-tab pb-2 -mb-[9px] font-medium border-b-2 border-transparent text-secondary hover:text-primary transition-colors flex items-center gap-1">
+                    sabitlenen
+                </button>
+            </div>
+
+            <!-- Topic List -->
+            <div id="topics-list" class="flex-1 overflow-y-auto px-2 py-2 space-y-0.5"></div>
+
+            <!-- Subtle Footer Info -->
+            <div class="px-4 py-3 border-t border-subtle flex items-center justify-between text-[11px] text-muted">
+                <span><span id="total-topic-count">0</span> başlık · <span id="total-entry-count">0</span> not</span>
+                <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-3 h-3 text-accent"></i> priv</span>
+            </div>
+        </aside>
+
+        <!-- 3. Center Main Area: Selected Topic & Entries -->
+        <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-6 lg:py-8 max-w-3xl mx-auto w-full">
+            <!-- Topic Header -->
+            <div id="topic-header" class="mb-6 pb-5 border-b border-subtle">
+                <!-- Injected via JS -->
+            </div>
+
+            <!-- Entries Stream -->
+            <div id="entries-container" class="space-y-4">
+                <!-- Injected via JS -->
+            </div>
+
+            <!-- Composer: "bir şey bırak..." -->
+            <section class="mt-8 bg-card border border-subtle rounded-2xl p-4 shadow-sm focus-within:border-[#e5a93c]/50 transition-colors">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-medium text-secondary">bir şey bırak...</span>
+                    <div class="flex items-center gap-1 text-muted">
+                        <button type="button" onclick="insertFormat('bold')" class="p-1.5 rounded-md hover:bg-elevated hover:text-primary transition-colors text-xs font-bold" title="Kalın (**metin**)">B</button>
+                        <button type="button" onclick="insertFormat('italic')" class="p-1.5 rounded-md hover:bg-elevated hover:text-primary transition-colors text-xs italic font-serif" title="Eğik (*metin*)">I</button>
+                        <button type="button" onclick="insertFormat('quote')" class="p-1.5 rounded-md hover:bg-elevated hover:text-primary transition-colors" title="Alıntı (> metin)">
+                            <i data-lucide="quote" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" onclick="insertFormat('spoiler')" class="inline-flex items-center gap-1 px-2 py-1 rounded-md hover:bg-elevated hover:text-accent transition-colors text-[11px]" title="Gizli not / spoiler (||metin||)">
+                            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i> spoiler
+                        </button>
+                    </div>
+                </div>
+                <textarea
+                    id="entry-input"
+                    rows="3"
+                    placeholder="aklından ne geçiyorsa yaz... #etiket veya @kişi ekleyebilirsin."
+                    class="w-full bg-transparent text-[14px] leading-relaxed text-primary placeholder:text-muted resize-none focus:outline-none"
+                ></textarea>
+                <div class="mt-3 pt-2.5 border-t border-subtle flex items-center justify-between gap-2">
+                    <span class="text-[11px] text-muted hidden sm:inline">ipucu: <code class="px-1 py-0.5 rounded bg-elevated text-secondary">||gizli||</code> yazarak bulanık not bırakabilirsin</span>
+                    <button onclick="submitEntry()" class="ml-auto inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-accent text-[#121214] text-xs font-semibold hover:opacity-90 transition-opacity">
+                        <span>gönder</span>
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- 4. Right Subtle Sidebar: "şu an buralarda" & "haftanın repliği" -->
+        <aside class="hidden xl:block w-[270px] shrink-0 py-8 pr-6 pl-2">
+            <div class="sticky top-[5.5rem] space-y-5">
+                <!-- Quote of the Week -->
+                <div class="bg-card border border-subtle rounded-2xl p-4">
+                    <div class="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-accent mb-2.5">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> haftanın repliği
+                    </div>
+                    <p class="text-[13px] leading-relaxed text-primary italic">
+                        "bu hafta sonu kesin toplanıyoruz beyler, kimse bahane üretmesin."
+                    </p>
+                    <div class="mt-2.5 text-[11px] text-muted flex items-center justify-between">
+                        <span>— @mert</span>
+                        <span>3 gün önce</span>
+                    </div>
+                </div>
+
+                <!-- Currently Around -->
+                <div class="bg-card border border-subtle rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[11px] font-medium uppercase tracking-wider text-secondary">şu an buralarda</span>
+                        <span class="text-[11px] text-muted" id="online-count-badge">4 kişi</span>
+                    </div>
+                    <div id="around-list" class="space-y-3"></div>
+                </div>
+
+                <!-- Saved / Bookmarks Shortcut -->
+                <div class="bg-card border border-subtle rounded-2xl p-4">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-secondary flex items-center gap-1.5">
+                            <i data-lucide="bookmark" class="w-3.5 h-3.5 text-accent"></i> yer imlerin
+                        </span>
+                        <span id="bookmark-count" class="text-[11px] px-2 py-0.5 rounded-full bg-elevated text-secondary">0</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modal: New Topic -->
+    <div id="new-topic-modal" class="fixed inset-0 bg-black/65 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+        <div class="bg-card border border-subtle w-full max-w-lg rounded-2xl shadow-2xl p-5 animate-fade-up">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-semibold text-primary">yeni başlık aç</h2>
+                <button onclick="closeNewTopicModal()" class="p-1 rounded-lg hover:bg-elevated text-muted hover:text-primary">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-3.5">
+                <div>
+                    <label class="block text-xs text-secondary mb-1.5">başlık adı</label>
+                    <input id="new-topic-title" type="text" maxlength="80" placeholder="ör: gece yürüyüşü için en iyi rotalar" class="w-full bg-main border border-subtle rounded-xl px-3.5 py-2 text-sm text-primary placeholder:text-muted focus:outline-none focus:border-[#e5a93c]/60" />
+                </div>
+                <div>
+                    <label class="block text-xs text-secondary mb-1.5">ilk notun (girdi)</label>
+                    <textarea id="new-topic-entry" rows="4" placeholder="konuyu açarken ilk cümleyi bırak..." class="w-full bg-main border border-subtle rounded-xl px-3.5 py-2 text-sm text-primary placeholder:text-muted resize-none focus:outline-none focus:border-[#e5a93c]/60"></textarea>
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs text-secondary cursor-pointer select-none">
+                    <input id="new-topic-pin" type="checkbox" class="accent-[#e5a93c] rounded">
+                    <span>sol panelde sabitlenenlere ekle</span>
+                </label>
+            </div>
+            <div class="mt-5 flex justify-end gap-2">
+                <button onclick="closeNewTopicModal()" class="px-4 py-1.5 rounded-full text-xs text-secondary hover:text-primary">vazgeç</button>
+                <button onclick="createTopic()" class="px-4 py-1.5 rounded-full bg-accent text-[#121214] text-xs font-semibold hover:opacity-90">başlığı oluştur</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: User Profile Card -->
+    <div id="user-card-modal" class="fixed inset-0 bg-black/65 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeUserCardModal()">
+        <div class="bg-card border border-subtle w-full max-w-sm rounded-2xl shadow-2xl p-5 animate-fade-up">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div id="uc-avatar" class="w-12 h-12 rounded-2xl flex items-center justify-center text-lg font-bold text-[#121214] relative shrink-0">
+                        M
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h3 id="uc-name" class="text-base font-semibold text-primary truncate">mert</h3>
+                            <span id="uc-online-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        </div>
+                        <div id="uc-handle" class="text-xs text-muted">@mert</div>
+                    </div>
+                </div>
+                <button onclick="closeUserCardModal()" class="p-1 rounded-lg hover:bg-elevated text-muted hover:text-primary">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="bg-main border border-subtle rounded-xl p-3 mb-4">
+                <div class="text-[10px] uppercase tracking-wider text-muted mb-1">durum & bio</div>
+                <p id="uc-bio" class="text-xs text-secondary leading-relaxed"></p>
+            </div>
+
+            <div id="uc-actions" class="flex items-center gap-2">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal / Drawer: Direct Messages & Friends -->
+    <div id="dm-modal" class="fixed inset-0 bg-black/70 backdrop-blur-[2px] z-50 hidden items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeDmModal()">
+        <div class="bg-card border border-subtle w-full h-full sm:h-[85vh] sm:max-w-4xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fade-up">
+            <!-- DM Header -->
+            <div class="h-14 px-4 sm:px-5 border-b border-subtle flex items-center justify-between shrink-0 bg-main/60">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-accent"></span>
+                    <h2 class="text-sm font-semibold text-primary">özel mesajlar & ekip</h2>
+                    <span id="dm-header-count" class="text-[11px] px-2 py-0.5 rounded-full bg-elevated text-secondary">0 kişi</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeDmModal()" class="p-1.5 rounded-lg hover:bg-elevated text-secondary hover:text-primary transition-colors" title="Kapat">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- DM Body -->
+            <div class="flex-1 flex min-h-0 overflow-hidden">
+                <!-- Left Pane: Conversations, Requests & Search -->
+                <div id="dm-left-pane" class="w-full sm:w-[290px] border-r border-subtle flex flex-col shrink-0 bg-main/30">
+                    <!-- Sub-tabs -->
+                    <div class="px-3 pt-3 pb-2 flex items-center gap-2 border-b border-subtle text-xs">
+                        <button onclick="setDmTab('sohbetler')" data-dmtab="sohbetler" class="dm-tab px-2.5 py-1 rounded-full bg-accent-soft text-accent font-medium transition-colors">sohbetler</button>
+                        <button onclick="setDmTab('kisiler')" data-dmtab="kisiler" class="dm-tab px-2.5 py-1 rounded-full text-secondary hover:text-primary transition-colors flex items-center gap-1">
+                            ekip
+                            <span id="dm-req-dot" class="hidden w-1.5 h-1.5 rounded-full bg-accent"></span>
+                        </button>
+                    </div>
+
+                    <!-- Search in DM -->
+                    <div class="p-3 pb-2">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                            <input id="dm-search-input" type="text" oninput="renderDmLeftPane()" placeholder="kişi veya @kullaniciadi ara..."
+                                class="w-full bg-card border border-subtle rounded-lg pl-8 pr-3 py-1.5 text-xs text-primary placeholder:text-muted focus:outline-none focus:border-[#e5a93c]/60" />
+                        </div>
+                    </div>
+
+                    <!-- List Container -->
+                    <div id="dm-left-list" class="flex-1 overflow-y-auto px-2 pb-3 space-y-1">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Right Pane: Active Chat Thread -->
+                <div id="dm-right-pane" class="hidden sm:flex flex-1 flex-col min-w-0 bg-card">
+                    <!-- Chat Topbar -->
+                    <div id="dm-chat-header" class="h-14 px-4 border-b border-subtle flex items-center justify-between shrink-0">
+                        <!-- Injected via JS -->
+                    </div>
+
+                    <!-- Messages Scroll Area -->
+                    <div id="dm-messages" class="flex-1 overflow-y-auto p-4 space-y-3">
+                        <!-- Injected via JS -->
+                    </div>
+
+                    <!-- Typing Indicator -->
+                    <div id="dm-typing" class="hidden px-4 py-1 text-[11px] text-accent italic">
+                        yazıyor...
+                    </div>
+
+                    <!-- Reply Preview -->
+                    <div id="dm-reply-bar" class="hidden px-4 py-2 bg-elevated/60 border-t border-subtle flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0 truncate text-secondary">
+                            <span class="text-accent font-medium">yanıtlanıyor:</span> <span id="dm-reply-text"></span>
+                        </div>
+                        <button onclick="cancelDmReply()" class="text-muted hover:text-primary p-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                    </div>
+
+                    <!-- Composer -->
+                    <div id="dm-composer" class="p-3 border-t border-subtle bg-main/40 shrink-0">
+                        <div class="flex items-end gap-2">
+                            <button type="button" onclick="insertDmSpoiler()" class="p-2 rounded-xl hover:bg-elevated text-muted hover:text-accent transition-colors shrink-0" title="Gizli not (||spoiler||)">
+                                <i data-lucide="eye-off" class="w-4 h-4"></i>
+                            </button>
+                            <textarea id="dm-input" rows="1" placeholder="bir mesaj yaz... (Enter ile gönder)"
+                                onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendDmMessage(); }"
+                                class="flex-1 bg-card border border-subtle rounded-xl px-3.5 py-2 text-[13px] text-primary placeholder:text-muted resize-none focus:outline-none focus:border-[#e5a93c]/60 max-h-28"></textarea>
+                            <button onclick="sendDmMessage()" class="p-2.5 rounded-xl bg-accent text-[#121214] hover:opacity-90 transition-opacity shrink-0" title="Gönder">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subtle Toast -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-card border border-subtle text-primary text-xs font-medium px-4 py-2 rounded-full shadow-xl z-[60] hidden items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+        <span id="toast-msg"></span>
+    </div>
+
+    <!-- Modal: Profile Edit -->
+    <div id="profile-modal" class="fixed inset-0 bg-black/65 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeProfileModal()">
+        <div class="bg-card border border-subtle w-full max-w-sm rounded-2xl shadow-2xl p-5 animate-fade-up">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-semibold text-primary">profil & ayarlar</h2>
+                <button onclick="closeProfileModal()" class="p-1 rounded-lg hover:bg-elevated text-muted hover:text-primary">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-3.5">
+                <div>
+                    <label class="block text-xs text-secondary mb-1.5">kullanıcı adın</label>
+                    <input id="profile-name-input" type="text" maxlength="24" placeholder="ör: kaan" class="w-full bg-main border border-subtle rounded-xl px-3.5 py-2 text-sm text-primary placeholder:text-muted focus:outline-none focus:border-[#e5a93c]/60" />
+                </div>
+                <div>
+                    <label class="block text-xs text-secondary mb-1.5">durum notun</label>
+                    <input id="profile-status-input" type="text" maxlength="50" placeholder="ör: kahve yapıyor" class="w-full bg-main border border-subtle rounded-xl px-3.5 py-2 text-sm text-primary placeholder:text-muted focus:outline-none focus:border-[#e5a93c]/60" />
+                </div>
+                <div class="pt-2 border-t border-subtle flex items-center justify-between text-xs">
+                    <span class="text-secondary flex items-center gap-1.5">
+                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span id="sync-status-label">yerel mod</span>
+                    </span>
+                    <button type="button" onclick="closeProfileModal(); openCloudSetupModal();" class="text-accent hover:underline font-medium">
+                        bulut bağlantısı
+                    </button>
+                </div>
+            </div>
+            <div class="mt-5 flex justify-end gap-2">
+                <button onclick="closeProfileModal()" class="px-4 py-1.5 rounded-full text-xs text-secondary hover:text-primary">vazgeç</button>
+                <button onclick="saveProfile()" class="px-4 py-1.5 rounded-full bg-accent text-[#121214] text-xs font-semibold hover:opacity-90">kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Cloud Sync (Firebase) Setup & Instructions -->
+    <div id="cloud-setup-modal" class="fixed inset-0 bg-black/75 backdrop-blur-[2px] z-[55] hidden items-center justify-center p-4" onclick="if(event.target===this) closeCloudSetupModal()">
+        <div class="bg-card border border-subtle w-full max-w-lg rounded-2xl shadow-2xl p-5 animate-fade-up max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-accent"></span>
+                    <h2 class="text-base font-semibold text-primary">canlı bağlantı (firebase)</h2>
+                </div>
+                <button onclick="closeCloudSetupModal()" class="p-1 rounded-lg hover:bg-elevated text-muted hover:text-primary">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-secondary leading-relaxed mb-3">
+                Arkadaşların kendi telefonundan girdiğinde aynı başlıkları, istekleri ve anlık DM'leri görebilmesi için ücretsiz bir Firebase projesi bağlayabilirsin:
+            </p>
+            <ol class="text-xs text-secondary space-y-1.5 list-decimal list-inside bg-main border border-subtle rounded-xl p-3 mb-4 leading-relaxed">
+                <li><strong>console.firebase.google.com</strong> adresinden ücretsiz proje aç.</li>
+                <li>Sol menüden <strong>Build &gt; Authentication</strong> &gt; Anonymous (Anonim) girişi aç.</li>
+                <li><strong>Build &gt; Firestore Database</strong> oluştur (Test modu seçebilirsin).</li>
+                <li>Proje ayarlarından bir Web uygulaması ekleyip verdiği <code class="text-accent">firebaseConfig</code> JSON bilgisini aşağıya yapıştır.</li>
+            </ol>
+            <textarea id="firebase-config-input" rows="6" placeholder='{
+  "apiKey": "...",
+  "authDomain": "...",
+  "projectId": "...",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}' class="w-full bg-main border border-subtle rounded-xl p-3 text-xs font-mono text-primary placeholder:text-muted focus:outline-none focus:border-[#e5a93c]/60"></textarea>
+            <div id="cloud-config-error" class="hidden mt-2 text-xs text-rose-400"></div>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="disconnectCloud()" class="text-xs text-muted hover:text-primary">yerel moda dön</button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeCloudSetupModal()" class="px-4 py-1.5 rounded-full text-xs text-secondary hover:text-primary">kapat</button>
+                    <button type="button" onclick="saveCloudConfig()" class="px-4 py-1.5 rounded-full bg-accent text-[#121214] text-xs font-semibold hover:opacity-90">bağlan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---- STORAGE KEYS ----
+        const STORAGE_KEY_TOPICS = 'arkaoda_topics_v1';
+        const STORAGE_KEY_PROFILE = 'arkaoda_profile_v1';
+        const STORAGE_KEY_THEME = 'arkaoda_theme_v1';
+        const STORAGE_KEY_SOCIAL = 'arkaoda_social_v1';
+
+        // ---- DEFAULT SEED DATA ----
+        const DEFAULT_TOPICS = [
+            {
+                id: 't1',
+                title: "gece 3'te gelen o gereksiz motivasyon",
+                pinned: true,
+                followed: true,
+                favorited: false,
+                updatedAt: Date.now() - 1000 * 60 * 14,
+                entries: [
+                    {
+                        id: 'e101',
+                        author: 'mert',
+                        time: 'bugün 03:12',
+                        text: 'yemin ederim bütün gün boş boş tavanı izleyip tam uyuyacakken "yarın sabah 6\'da kalkıp spora başlıyorum, hayatımı düzene sokuyorum" fikri geliyor. sabah 11\'de uyanıp yine aynı döngüye giriyoruz #gece #klasik',
+                        agreed: 4,
+                        laughed: 3,
+                        bookmarked: false
+                    },
+                    {
+                        id: 'e102',
+                        author: 'eren',
+                        time: 'bugün 03:27',
+                        text: '@mert ben o anlarda genelde ya yeni bir hobiye başlayıp ekipman araştırıyorum ya da eski not defterlerini karıştırıyorum. ||geçen hafta gece 3\'te ukulele siparişi verecektim zor tuttum kendimi||',
+                        agreed: 2,
+                        laughed: 5,
+                        bookmarked: true
+                    },
+                    {
+                        id: 'e103',
+                        author: 'zeynep',
+                        time: 'bugün 03:41',
+                        text: 'işin kötüsü o motivasyonla yazdığın listeyi sabah okuyunca "bunu kim yazmış ya" diye şaşırıyorsun.',
+                        agreed: 3,
+                        laughed: 1,
+                        bookmarked: false
+                    }
+                ]
+            },
+            {
+                id: 't2',
+                title: 'bu hafta sonu kesin toplanıyoruz yalanı',
+                pinned: true,
+                followed: false,
+                favorited: true,
+                updatedAt: Date.now() - 1000 * 60 * 48,
+                entries: [
+                    {
+                        id: 'e201',
+                        author: 'kaan',
+                        time: 'dün 21:05',
+                        text: 'çarşamba günü "cuma akşamı kesin dışarıdayız" diye başlayan muhabbetin cumartesi öğlen "ben biraz yorgunum kanka" noktasına evrilme hızı bilim dünyasında incelenmeli.',
+                        agreed: 6,
+                        laughed: 4,
+                        bookmarked: false
+                    },
+                    {
+                        id: 'e202',
+                        author: 'deniz',
+                        time: 'dün 21:40',
+                        text: '> ben biraz yorgunum kanka\nbu cümle kurulduğu an plan resmi olarak iptaldir, geçmiş olsun #ekip',
+                        agreed: 3,
+                        laughed: 2,
+                        bookmarked: false
+                    }
+                ]
+            },
+            {
+                id: 't3',
+                title: 'eski fotoğrafları karıştırırken çıkan efsane kareler',
+                pinned: false,
+                followed: false,
+                favorited: false,
+                updatedAt: Date.now() - 1000 * 60 * 110,
+                entries: [
+                    {
+                        id: 'e301',
+                        author: 'zeynep',
+                        time: 'dün 19:20',
+                        text: '2022 yazından bir fotoğraf buldum, hepimiz güneş gözlüğüyle aşırı ciddi poz vermişiz ama arkada @kaan elinde yarım simitle kameraya şaşı bakıyor. atsam ban yer miyim?',
+                        agreed: 1,
+                        laughed: 4,
+                        bookmarked: false
+                    }
+                ]
+            },
+            {
+                id: 't4',
+                title: 'sınav haftası hayatta kalma taktikleri',
+                pinned: false,
+                followed: true,
+                favorited: false,
+                updatedAt: Date.now() - 1000 * 60 * 190,
+                entries: [
+                    {
+                        id: 'e401',
+                        author: 'eren',
+                        time: 'dün 15:10',
+                        text: '1. masayı temizle (sırf ders çalışmamak için)\n2. kahve yap\n3. "yarım saat mola" deyip 3 saat youtube izle\n4. son gece *her şeyi* öğrenmeye çalış #sınav',
+                        agreed: 5,
+                        laughed: 3,
+                        bookmarked: false
+                    }
+                ]
+            },
+            {
+                id: 't5',
+                title: 'arka plan müziği önerileri (gece sürüşlük)',
+                pinned: false,
+                followed: false,
+                favorited: true,
+                updatedAt: Date.now() - 1000 * 60 * 320,
+                entries: [
+                    {
+                        id: 'e501',
+                        author: 'burak',
+                        time: '2 gün önce',
+                        text: 'sakin lo-fi, biraz synthwave ve yağmurlu havada camı hafif aralayınca iyi giden her şey. sizden de gelsin öneriler #müzik #gece',
+                        agreed: 4,
+                        laughed: 0,
+                        bookmarked: true
+                    }
+                ]
+            },
+            {
+                id: 't6',
+                title: 'geçen günkü çay ocağı mevzusu',
+                pinned: false,
+                followed: false,
+                favorited: false,
+                updatedAt: Date.now() - 1000 * 60 * 500,
+                entries: [
+                    {
+                        id: 'e601',
+                        author: 'mert',
+                        time: '2 gün önce',
+                        text: 'abi alt tarafı iki ince belli çay içecektik, yan masadaki dayı bize 40 dakika boyunca 90\'ların ekonomisini anlattı. ||bir noktada @kaan cidden not alıyormuş gibi dinledi||',
+                        agreed: 2,
+                        laughed: 6,
+                        bookmarked: false
+                    }
+                ]
+            },
+            {
+                id: 't7',
+                title: 'en saçma rüyalar arşivi',
+                pinned: false,
+                followed: false,
+                favorited: false,
+                updatedAt: Date.now() - 1000 * 60 * 900,
+                entries: [
+                    {
+                        id: 'e701',
+                        author: 'deniz',
+                        time: '3 gün önce',
+                        text: 'rüyamda okulun bahçesinde elektrikli scooter ile ralli yapıyorduk ama ödül olarak yarım kilo mandalina veriyorlardı. yorumu size bırakıyorum.',
+                        agreed: 2,
+                        laughed: 5,
+                        bookmarked: false
+                    }
+                ]
+            },
+            {
+                id: 't8',
+                title: 'motor/araba tayfası toplanma yeri',
+                pinned: false,
+                followed: true,
+                favorited: false,
+                updatedAt: Date.now() - 1000 * 60 * 1200,
+                entries: [
+                    {
+                        id: 'e801',
+                        author: 'burak',
+                        time: '4 gün önce',
+                        text: 'hava biraz açılsın da sahil yolundan şöyle uzun bir tur yapalım. bakımını erteleyen varsa şimdiden halletsin #motor #tur',
+                        agreed: 5,
+                        laughed: 0,
+                        bookmarked: false
+                    }
+                ]
+            }
+        ];
+
+        const AROUND_USERS = [
+            { name: 'mert', status: 'kahve yapıyor', color: '#e5a93c' },
+            { name: 'zeynep', status: 'ders çalışıyor', color: '#818cf8' },
+            { name: 'eren', status: 'müzik dinliyor', color: '#34d399' },
+            { name: 'burak', status: 'gece modunda', color: '#fb923c' }
+        ];
+
+        const DEFAULT_DIRECTORY = [
+            { username: 'mert', name: 'Mert', status: 'kahve yapıyor', bio: 'gece 3 motivasyonlarının daimi kurucusu. sade filtre kahve ve sakin yollar.', color: '#e5a93c', online: true },
+            { username: 'elif', name: 'Elif', status: 'kitap okuyor', bio: 'arkaoda arşivcisi. eski fotoğrafları saklar, kimseye göstermez.', color: '#f472b6', online: true },
+            { username: 'kerem', name: 'Kerem', status: 'playlist hazırlıyor', bio: 'gece sürüşü için synthwave ve lo-fi küratörü.', color: '#60a5fa', online: true },
+            { username: 'selin', name: 'Selin', status: 'çay demliyor', bio: 'her planın "ben biraz yorgunum" aşamasını önceden tahmin eden kişi.', color: '#a78bfa', online: false },
+            { username: 'arda', name: 'Arda', status: 'dışarıda', bio: 'sahil yolu müdavimi, çay ocağı sohbetlerinin kadrolu dinleyicisi.', color: '#34d399', online: true },
+            { username: 'eren', name: 'Eren', status: 'müzik dinliyor', bio: 'sınav haftası masa temizleme uzmanı.', color: '#2dd4bf', online: true },
+            { username: 'zeynep', name: 'Zeynep', status: 'ders çalışıyor', bio: 'sessiz sakin ama her mevzuya hakim.', color: '#818cf8', online: true },
+            { username: 'burak', name: 'Burak', status: 'gece modunda', bio: 'motor bakımı ve uzun tur planlayıcısı.', color: '#fb923c', online: true },
+            { username: 'deniz', name: 'Deniz', status: 'buralarda', bio: 'en saçma rüyaların resmi anlatıcısı.', color: '#facc15', online: false }
+        ];
+
+        const DEFAULT_SOCIAL = {
+            friends: ['mert', 'elif'],
+            sentRequests: [],
+            incomingRequests: ['kerem'],
+            conversations: {
+                mert: [
+                    { id: 'dm1', from: 'mert', text: 'kanka bu akşam 11 gibi çay ocağında buluşuyor muyuz yoksa yine yalan mı?', time: '21:14', reactions: ['😂'] },
+                    { id: 'dm2', from: 'me', text: 'valla benim niyetim ciddi ama ||selin yine iptal edecek gibi||', time: '21:16', reactions: [] },
+                    { id: 'dm3', from: 'mert', text: 'ahahaha haklısın, çıkınca yaz bana.', time: '21:18', reactions: [] }
+                ],
+                elif: [
+                    { id: 'dm4', from: 'elif', text: '2022 yazındaki o fotoğrafı buldum, atsam mı emin olamadım.', time: 'dün', reactions: ['🔥'] }
+                ]
+            },
+            unread: {
+                mert: 1,
+                elif: 0
+            }
+        };
+
+        const AUTO_REPLIES = [
+            'ahaha aynen katılıyorum kanka',
+            'bu arada birazdan dışarı çıkacağım, sen ne yapıyorsun?',
+            'mantıklı aslında, hafta sonu hallederiz onu.',
+            '||kimseye söyleme ama yarın sürpriz var||',
+            'tamamdır not aldım, haberleşiriz!'
+        ];
+
+        const INITIAL_NOTIFS = [
+            { text: '@mert "gece 3\'te gelen..." başlığına yazdı', time: '14 dk önce' },
+            { text: '@eren bir notunu "koptum" olarak işaretledi', time: '32 dk önce' },
+            { text: '"bu hafta sonu..." başlığı sabitlendi', time: '1 sa önce' }
+        ];
+
+        // ---- STATE ----
+        let topics = loadTopics();
+        let profile = loadProfile();
+        let social = loadSocial();
+        let activeTopicId = topics[0]?.id || null;
+        let currentFilter = 'akis';
+        let searchQuery = '';
+        let notifications = [...INITIAL_NOTIFS];
+        let activeDmUser = 'mert';
+        let activeDmTab = 'sohbetler';
+        let dmReplyTarget = null;
+        let activeUserCardUsername = null;
+
+        function loadTopics() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_TOPICS);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_TOPICS));
+        }
+
+        function saveTopics() {
+            try {
+                localStorage.setItem(STORAGE_KEY_TOPICS, JSON.stringify(topics));
+            } catch (e) {}
+        }
+
+        function loadProfile() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_PROFILE);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return { name: 'kaan', status: 'kahve yapıyor' };
+        }
+
+        function saveProfileStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profile));
+            } catch (e) {}
+        }
+
+        function loadSocial() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SOCIAL);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_SOCIAL));
+        }
+
+        function saveSocial() {
+            try {
+                localStorage.setItem(STORAGE_KEY_SOCIAL, JSON.stringify(social));
+            } catch (e) {}
+        }
+
+        function getUserInfo(username) {
+            const clean = String(username || '').replace(/^@/, '').toLowerCase();
+            const found = DEFAULT_DIRECTORY.find(u => u.username === clean);
+            if (found) return found;
+            return {
+                username: clean,
+                name: clean,
+                status: 'arkaoda üyesi',
+                bio: 'sadece davetli ekipten.',
+                color: '#e5a93c',
+                online: false
+            };
+        }
+
+        // ---- FORMATTING HELPERS ----
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function formatRelativeTime(ts) {
+            const diffMin = Math.floor((Date.now() - ts) / 60000);
+            if (diffMin < 1) return 'az önce';
+            if (diffMin < 60) return `${diffMin} dk`;
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `${diffHr} sa`;
+            const diffDay = Math.floor(diffHr / 24);
+            return `${diffDay} g`;
+        }
+
+        function formatEntryText(raw) {
+            const lines = raw.split('\n');
+            return lines.map(line => {
+                if (line.trim().startsWith('> ')) {
+                    return `<div class="entry-quote">${applyInlineFormatting(line.trim().slice(2))}</div>`;
+                }
+                return `<p class="mb-1 last:mb-0">${applyInlineFormatting(line)}</p>`;
+            }).join('');
+        }
+
+        function applyInlineFormatting(text) {
+            let safe = escapeHTML(text);
+            // Spoiler: ||text||
+            safe = safe.replace(/\|\|(.+?)\|\|/g, `<span class="spoiler-text" onclick="this.classList.toggle('revealed')" title="görmek için tıkla">$1</span>`);
+            // Bold: **text**
+            safe = safe.replace(/\*\*(.+?)\*\*/g, `<strong class="font-semibold text-primary">$1</strong>`);
+            // Italic: *text*
+            safe = safe.replace(/\*(.+?)\*/g, `<em class="italic">$1</em>`);
+            // @mention
+            safe = safe.replace(/(^|\s)(@[\wçğıöşüÇĞİÖŞÜ]+)/g, (m, pre, handle) => {
+                const uname = handle.slice(1).toLowerCase();
+                return `${pre}<span onclick="openUserCard('${uname}')" class="text-accent font-medium cursor-pointer hover:underline">${handle}</span>`;
+            });
+            // #tag
+            safe = safe.replace(/(^|\s)(#[\wçğıöşüÇĞİÖŞÜ]+)/g, `$1<span class="text-secondary hover:text-accent cursor-pointer transition-colors" onclick="quickFilterTag('$2')">$2</span>`);
+            return safe;
+        }
+
+        // ---- RENDERING ----
+        function renderTopicsList() {
+            const container = document.getElementById('topics-list');
+            let filtered = [...topics];
+
+            if (searchQuery.trim()) {
+                const q = searchQuery.toLowerCase();
+                filtered = filtered.filter(t =>
+                    t.title.toLowerCase().includes(q) ||
+                    t.entries.some(e => e.text.toLowerCase().includes(q) || e.author.toLowerCase().includes(q))
+                );
+            }
+
+            if (currentFilter === 'populer') {
+                filtered.sort((a, b) => b.entries.length - a.entries.length);
+            } else if (currentFilter === 'sabitlenen') {
+                filtered = filtered.filter(t => t.pinned);
+            } else {
+                filtered.sort((a, b) => b.updatedAt - a.updatedAt);
+            }
+
+            document.getElementById('total-topic-count').textContent = topics.length;
+            document.getElementById('total-entry-count').textContent = topics.reduce((sum, t) => sum + t.entries.length, 0);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="px-3 py-8 text-center text-xs text-muted">burada henüz bir şey yok.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(t => {
+                const isActive = t.id === activeTopicId;
+                return `
+                    <button onclick="selectTopic('${t.id}')"
+                        class="w-full text-left px-3 py-2.5 rounded-xl transition-colors group ${isActive ? 'bg-card border border-subtle shadow-sm' : 'hover:bg-elevated/60 border border-transparent'}">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="text-[13px] leading-snug font-medium ${isActive ? 'text-primary' : 'text-secondary group-hover:text-primary'}">
+                                ${t.pinned ? '<i data-lucide="pin" class="w-3 h-3 text-accent inline mr-1 -mt-0.5"></i>' : ''}${escapeHTML(t.title)}
+                            </span>
+                            <span class="text-[11px] px-1.5 py-0.5 rounded-md bg-elevated text-muted shrink-0 tabular-nums">${t.entries.length}</span>
+                        </div>
+                        <div class="mt-1 flex items-center gap-2 text-[11px] text-muted">
+                            <span>${formatRelativeTime(t.updatedAt)}</span>
+                            ${t.followed ? '<span class="text-accent">· takipte</span>' : ''}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderActiveTopic() {
+            const topic = topics.find(t => t.id === activeTopicId) || topics[0];
+            if (!topic) return;
+            activeTopicId = topic.id;
+
+            // Header
+            document.getElementById('topic-header').innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <h1 class="text-2xl sm:text-[26px] font-semibold tracking-tight text-primary leading-tight">
+                        ${escapeHTML(topic.title)}
+                    </h1>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="toggleTopicFlag('${topic.id}', 'followed')"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border transition-colors ${topic.followed ? 'border-[#e5a93c]/50 bg-accent-soft text-accent' : 'border-subtle text-secondary hover:text-primary hover:bg-elevated'}"
+                            title="Takip et">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                            <span>${topic.followed ? 'takipte' : 'takip et'}</span>
+                        </button>
+                        <button onclick="toggleTopicFlag('${topic.id}', 'pinned')"
+                            class="p-1.5 rounded-full border transition-colors ${topic.pinned ? 'border-[#e5a93c]/50 bg-accent-soft text-accent' : 'border-subtle text-secondary hover:text-primary hover:bg-elevated'}"
+                            title="Sabitle">
+                            <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="toggleTopicFlag('${topic.id}', 'favorited')"
+                            class="p-1.5 rounded-full border transition-colors ${topic.favorited ? 'border-[#e5a93c]/50 bg-accent-soft text-accent' : 'border-subtle text-secondary hover:text-primary hover:bg-elevated'}"
+                            title="Favori">
+                            <i data-lucide="star" class="w-3.5 h-3.5 ${topic.favorited ? 'fill-current' : ''}"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-2.5 flex items-center gap-3 text-xs text-muted">
+                    <span>${topic.entries.length} not</span>
+                    <span>·</span>
+                    <span>son güncelleme: ${formatRelativeTime(topic.updatedAt)} önce</span>
+                </div>
+            `;
+
+            // Entries
+            const container = document.getElementById('entries-container');
+            container.innerHTML = topic.entries.map(entry => {
+                const initial = (entry.author || 'k').charAt(0).toUpperCase();
+                return `
+                    <article class="bg-card border border-subtle rounded-2xl p-4 sm:p-5 transition-colors hover:border-[#34343c] animate-fade-up">
+                        <!-- Author Row -->
+                        <div class="flex items-center justify-between mb-3">
+                            <button type="button" onclick="openUserCard('${escapeHTML(entry.author)}')" class="flex items-center gap-2.5 text-left group">
+                                <div class="w-7 h-7 rounded-full bg-elevated border border-subtle text-accent text-xs font-semibold flex items-center justify-center group-hover:border-[#e5a93c]/60 transition-colors">
+                                    ${initial}
+                                </div>
+                                <div class="flex items-baseline gap-2">
+                                    <span class="text-[13px] font-medium text-primary group-hover:text-accent transition-colors">${escapeHTML(entry.author)}</span>
+                                    <span class="text-[11px] text-muted">${escapeHTML(entry.time)}</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Entry Body -->
+                        <div class="text-[14.5px] leading-relaxed text-primary/95 pl-0 sm:pl-9">
+                            ${formatEntryText(entry.text)}
+                        </div>
+
+                        <!-- Minimalist Reactions -->
+                        <div class="mt-4 pt-3 border-t border-subtle pl-0 sm:pl-9 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="reactEntry('${topic.id}', '${entry.id}', 'agreed')"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-elevated/70 hover:bg-accent-soft text-secondary hover:text-accent transition-colors">
+                                    <i data-lucide="heart" class="w-3.5 h-3.5"></i>
+                                    <span>katıldım</span>
+                                    <span class="tabular-nums opacity-80">${entry.agreed || 0}</span>
+                                </button>
+                                <button onclick="reactEntry('${topic.id}', '${entry.id}', 'laughed')"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-elevated/70 hover:bg-accent-soft text-secondary hover:text-accent transition-colors">
+                                    <i data-lucide="laugh" class="w-3.5 h-3.5"></i>
+                                    <span>koptum</span>
+                                    <span class="tabular-nums opacity-80">${entry.laughed || 0}</span>
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="quoteEntry('${escapeHTML(entry.author)}', '${escapeHTML(entry.text.slice(0, 60).replace(/\n/g, ' '))}')"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-muted hover:text-primary hover:bg-elevated transition-colors" title="Alıntıla / Yanıtla">
+                                    <i data-lucide="corner-up-left" class="w-3.5 h-3.5"></i>
+                                    <span class="hidden sm:inline">yanıtla</span>
+                                </button>
+                                <button onclick="toggleBookmark('${topic.id}', '${entry.id}')"
+                                    class="p-1.5 rounded-full transition-colors ${entry.bookmarked ? 'text-accent bg-accent-soft' : 'text-muted hover:text-primary hover:bg-elevated'}" title="Yer imine ekle">
+                                    <i data-lucide="bookmark" class="w-3.5 h-3.5 ${entry.bookmarked ? 'fill-current' : ''}"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            updateBookmarkCount();
+            lucide.createIcons();
+        }
+
+        function renderAroundList() {
+            const list = [
+                { name: profile.name, username: profile.name.toLowerCase(), status: profile.status, color: '#e5a93c', isMe: true },
+                ...DEFAULT_DIRECTORY.filter(u => u.online && u.username !== profile.name.toLowerCase()).slice(0, 5)
+            ];
+            document.getElementById('online-count-badge').textContent = `${list.length} kişi`;
+            document.getElementById('around-list').innerHTML = list.map(u => `
+                <button type="button" onclick="${u.isMe ? 'openProfileModal()' : `openUserCard('${u.username}')`}" class="w-full flex items-center gap-2.5 text-left p-1 -m-1 rounded-xl hover:bg-elevated/60 transition-colors">
+                    <div class="relative shrink-0">
+                        <div class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-semibold text-[#121214]" style="background-color:${u.color}">
+                            ${u.name.charAt(0).toUpperCase()}
+                        </div>
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[var(--bg-card)]"></span>
+                    </div>
+                    <div class="min-w-0 leading-tight flex-1">
+                        <div class="text-xs font-medium text-primary truncate">${escapeHTML(u.name.toLowerCase())} ${u.isMe ? '<span class="text-muted font-normal">(sen)</span>' : ''}</div>
+                        <div class="text-[11px] text-muted truncate">${escapeHTML(u.status)}</div>
+                    </div>
+                    ${!u.isMe && social.friends.includes(u.username) ? '<span class="text-[10px] text-accent px-1.5 py-0.5 rounded bg-accent-soft">ekli</span>' : ''}
+                </button>
+            `).join('');
+        }
+
+        function renderNotifications() {
+            const dot = document.getElementById('notif-dot');
+            const list = document.getElementById('notif-list');
+            dot.classList.toggle('hidden', notifications.length === 0);
+            if (notifications.length === 0) {
+                list.innerHTML = `<div class="p-4 text-center text-muted">yeni bildirim yok.</div>`;
+                return;
+            }
+            list.innerHTML = notifications.map(n => `
+                <div class="px-3.5 py-2.5 hover:bg-elevated/50 transition-colors">
+                    <div class="text-primary leading-snug">${escapeHTML(n.text)}</div>
+                    <div class="text-[10px] text-muted mt-0.5">${escapeHTML(n.time)}</div>
+                </div>
+            `).join('');
+        }
+
+        function updateBookmarkCount() {
+            const total = topics.reduce((acc, t) => acc + t.entries.filter(e => e.bookmarked).length, 0);
+            document.getElementById('bookmark-count').textContent = total;
+        }
+
+        function renderProfileHeader() {
+            document.getElementById('header-avatar').textContent = profile.name.charAt(0).toUpperCase();
+            document.getElementById('header-username').textContent = profile.name;
+        }
+
+        function updateDmBadges() {
+            const totalUnread = Object.values(social.unread || {}).reduce((a, b) => a + b, 0);
+            const badge = document.getElementById('dm-unread-badge');
+            if (totalUnread > 0) {
+                badge.textContent = totalUnread > 9 ? '9+' : totalUnread;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+            const reqDot = document.getElementById('dm-req-dot');
+            if (reqDot) {
+                reqDot.classList.toggle('hidden', (social.incomingRequests || []).length === 0);
+            }
+        }
+
+        // ---- USER PROFILE CARD (EKLEŞME) ----
+        window.openUserCard = function(username) {
+            const clean = String(username || '').replace(/^@/, '').toLowerCase();
+            if (!clean) return;
+            if (clean === profile.name.toLowerCase()) {
+                openProfileModal();
+                return;
+            }
+            activeUserCardUsername = clean;
+            const user = getUserInfo(clean);
+
+            const avatar = document.getElementById('uc-avatar');
+            avatar.textContent = user.name.charAt(0).toUpperCase();
+            avatar.style.backgroundColor = user.color;
+            document.getElementById('uc-name').textContent = user.name.toLowerCase();
+            document.getElementById('uc-handle').textContent = '@' + user.username;
+            document.getElementById('uc-bio').textContent = `${user.status} — ${user.bio}`;
+            document.getElementById('uc-online-dot').className = `w-2 h-2 rounded-full ${user.online ? 'bg-emerald-500' : 'bg-zinc-500'}`;
+
+            renderUserCardActions();
+
+            const modal = document.getElementById('user-card-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        function renderUserCardActions() {
+            const u = activeUserCardUsername;
+            const isFriend = social.friends.includes(u);
+            const isSent = social.sentRequests.includes(u);
+            const isIncoming = social.incomingRequests.includes(u);
+
+            let friendBtn = '';
+            if (isFriend) {
+                friendBtn = `<button onclick="toggleFriend('${u}')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#e5a93c]/50 bg-accent-soft text-accent text-xs font-medium hover:opacity-90 transition-opacity">
+                    <i data-lucide="user-check" class="w-3.5 h-3.5"></i> ekli
+                </button>`;
+            } else if (isSent) {
+                friendBtn = `<button onclick="toggleFriend('${u}')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-subtle bg-elevated text-secondary text-xs font-medium hover:text-primary transition-colors">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i> istek gönderildi
+                </button>`;
+            } else if (isIncoming) {
+                friendBtn = `<button onclick="acceptFriendRequest('${u}'); renderUserCardActions();" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-accent text-[#121214] text-xs font-semibold hover:opacity-90 transition-opacity">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> isteği kabul et
+                </button>`;
+            } else {
+                friendBtn = `<button onclick="toggleFriend('${u}')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-subtle bg-elevated text-primary text-xs font-medium hover:border-[#e5a93c]/60 transition-colors">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> arkadaş ekle
+                </button>`;
+            }
+
+            document.getElementById('uc-actions').innerHTML = `
+                ${friendBtn}
+                <button onclick="startDmWith('${u}')" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-accent text-[#121214] text-xs font-semibold hover:opacity-90 transition-opacity">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> DM gönder
+                </button>
+            `;
+            lucide.createIcons();
+        }
+
+        window.closeUserCardModal = function() {
+            const modal = document.getElementById('user-card-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.toggleFriend = function(username) {
+            if (social.friends.includes(username)) {
+                social.friends = social.friends.filter(x => x !== username);
+                showToast(`@${username} ekli listesinden çıkarıldı`);
+            } else if (social.sentRequests.includes(username)) {
+                social.sentRequests = social.sentRequests.filter(x => x !== username);
+                showToast(`@${username} isteği geri çekildi`);
+            } else {
+                social.sentRequests.push(username);
+                showToast(`@${username} kullanıcısına arkadaşlık isteği gönderildi`);
+            }
+            saveSocial();
+            renderAroundList();
+            if (activeUserCardUsername === username) renderUserCardActions();
+            renderDmLeftPane();
+        };
+
+        window.acceptFriendRequest = function(username) {
+            social.incomingRequests = social.incomingRequests.filter(x => x !== username);
+            if (!social.friends.includes(username)) social.friends.push(username);
+            if (!social.conversations[username]) social.conversations[username] = [];
+            saveSocial();
+            updateDmBadges();
+            renderAroundList();
+            renderDmLeftPane();
+            showToast(`@${username} ile ekleştiniz!`);
+        };
+
+        window.rejectFriendRequest = function(username) {
+            social.incomingRequests = social.incomingRequests.filter(x => x !== username);
+            saveSocial();
+            updateDmBadges();
+            renderDmLeftPane();
+            showToast(`@${username} isteği reddedildi`);
+        };
+
+        // ---- DIRECT MESSAGES (DM) ----
+        window.openDmModal = function() {
+            const modal = document.getElementById('dm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderDmLeftPane();
+            if (activeDmUser) renderDmChat(activeDmUser);
+            updateDmBadges();
+            lucide.createIcons();
+        };
+
+        window.closeDmModal = function() {
+            const modal = document.getElementById('dm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.startDmWith = function(username) {
+            closeUserCardModal();
+            if (!social.conversations[username]) social.conversations[username] = [];
+            activeDmUser = username;
+            social.unread[username] = 0;
+            saveSocial();
+            openDmModal();
+            // Mobile: show right pane
+            document.getElementById('dm-left-pane').classList.add('hidden', 'sm:flex');
+            document.getElementById('dm-right-pane').classList.remove('hidden');
+            document.getElementById('dm-right-pane').classList.add('flex');
+            renderDmChat(username);
+        };
+
+        window.backToDmListMobile = function() {
+            document.getElementById('dm-left-pane').classList.remove('hidden');
+            document.getElementById('dm-right-pane').classList.add('hidden', 'sm:flex');
+        };
+
+        window.setDmTab = function(tab) {
+            activeDmTab = tab;
+            document.querySelectorAll('.dm-tab').forEach(btn => {
+                const active = btn.dataset.dmtab === tab;
+                btn.className = active
+                    ? 'dm-tab px-2.5 py-1 rounded-full bg-accent-soft text-accent font-medium transition-colors flex items-center gap-1'
+                    : 'dm-tab px-2.5 py-1 rounded-full text-secondary hover:text-primary transition-colors flex items-center gap-1';
+            });
+            renderDmLeftPane();
+        };
+
+        window.renderDmLeftPane = function() {
+            const q = (document.getElementById('dm-search-input')?.value || '').trim().toLowerCase();
+            const container = document.getElementById('dm-left-list');
+            document.getElementById('dm-header-count').textContent = `${social.friends.length} ekli`;
+            updateDmBadges();
+
+            if (activeDmTab === 'sohbetler') {
+                const users = [...new Set([...Object.keys(social.conversations), ...social.friends])]
+                    .filter(u => !q || u.includes(q));
+                if (users.length === 0) {
+                    container.innerHTML = `<div class="p-6 text-center text-xs text-muted">sohbet bulunamadı.</div>`;
+                    return;
+                }
+                container.innerHTML = users.map(u => {
+                    const info = getUserInfo(u);
+                    const msgs = social.conversations[u] || [];
+                    const last = msgs[msgs.length - 1];
+                    const unread = social.unread[u] || 0;
+                    const isActive = activeDmUser === u;
+                    return `
+                        <button onclick="selectDmUser('${u}')" class="w-full flex items-center gap-2.5 p-2.5 rounded-xl text-left transition-colors ${isActive ? 'bg-card border border-subtle shadow-sm' : 'hover:bg-elevated/60 border border-transparent'}">
+                            <div class="relative shrink-0">
+                                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold text-[#121214]" style="background-color:${info.color}">
+                                    ${info.name.charAt(0).toUpperCase()}
+                                </div>
+                                ${info.online ? '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[var(--bg-main)]"></span>' : ''}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-xs font-semibold text-primary truncate">${escapeHTML(info.username)}</span>
+                                    <span class="text-[10px] text-muted shrink-0">${last ? escapeHTML(last.time) : ''}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 mt-0.5">
+                                    <span class="text-[11px] text-muted truncate">${last ? escapeHTML(last.text.replace(/\|\|/g, '')) : 'sohbete başla...'}</span>
+                                    ${unread > 0 ? `<span class="min-w-[16px] h-4 px-1 rounded-full bg-accent text-[#121214] text-[10px] font-bold flex items-center justify-center shrink-0">${unread}</span>` : ''}
+                                </div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            } else {
+                // Ekip & İstekler
+                let html = '';
+                if (social.incomingRequests.length > 0) {
+                    html += `<div class="px-2 pt-1 pb-1 text-[10px] uppercase tracking-wider text-accent font-medium">gelen istekler (${social.incomingRequests.length})</div>`;
+                    html += social.incomingRequests.map(u => {
+                        const info = getUserInfo(u);
+                        return `
+                            <div class="p-2.5 rounded-xl bg-card border border-[#e5a93c]/30 mb-1.5">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold text-[#121214]" style="background-color:${info.color}">${info.name.charAt(0).toUpperCase()}</div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold text-primary">@${info.username}</div>
+                                        <div class="text-[10px] text-muted truncate">${escapeHTML(info.status)}</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="acceptFriendRequest('${u}')" class="flex-1 py-1 rounded-lg bg-accent text-[#121214] text-[11px] font-semibold">kabul et</button>
+                                    <button onclick="rejectFriendRequest('${u}')" class="flex-1 py-1 rounded-lg bg-elevated text-secondary hover:text-primary text-[11px]">reddet</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                const dirFiltered = DEFAULT_DIRECTORY.filter(u =>
+                    u.username !== profile.name.toLowerCase() &&
+                    (!q || u.username.includes(q) || u.name.toLowerCase().includes(q))
+                );
+                html += `<div class="px-2 pt-2 pb-1 text-[10px] uppercase tracking-wider text-muted font-medium">ekli & tüm ekip</div>`;
+                html += dirFiltered.map(info => {
+                    const isFriend = social.friends.includes(info.username);
+                    const isSent = social.sentRequests.includes(info.username);
+                    return `
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-elevated/60 transition-colors">
+                            <button onclick="openUserCard('${info.username}')" class="flex items-center gap-2 min-w-0 text-left flex-1">
+                                <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold text-[#121214] shrink-0" style="background-color:${info.color}">${info.name.charAt(0).toUpperCase()}</div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-medium text-primary truncate">@${info.username}</div>
+                                    <div class="text-[10px] text-muted truncate">${escapeHTML(info.status)}</div>
+                                </div>
+                            </button>
+                            ${isFriend
+                                ? `<button onclick="startDmWith('${info.username}')" class="px-2 py-1 rounded-lg bg-accent-soft text-accent text-[10px] font-medium shrink-0">DM</button>`
+                                : isSent
+                                    ? `<span class="text-[10px] text-muted shrink-0">bekliyor</span>`
+                                    : `<button onclick="toggleFriend('${info.username}')" class="px-2 py-1 rounded-lg bg-elevated text-secondary hover:text-primary text-[10px] shrink-0">ekle</button>`
+                            }
+                        </div>
+                    `;
+                }).join('');
+                container.innerHTML = html;
+            }
+            lucide.createIcons();
+        };
+
+        window.selectDmUser = function(username) {
+            activeDmUser = username;
+            social.unread[username] = 0;
+            dmReplyTarget = null;
+            document.getElementById('dm-reply-bar').classList.add('hidden');
+            saveSocial();
+            renderDmLeftPane();
+            renderDmChat(username);
+            // Mobile: slide to chat
+            document.getElementById('dm-left-pane').classList.add('hidden', 'sm:flex');
+            document.getElementById('dm-right-pane').classList.remove('hidden');
+            document.getElementById('dm-right-pane').classList.add('flex');
+        };
+
+        window.renderDmChat = function(username) {
+            const info = getUserInfo(username);
+            const isFriend = social.friends.includes(username);
+
+            document.getElementById('dm-chat-header').innerHTML = `
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button onclick="backToDmListMobile()" class="sm:hidden p-1 -ml-1 rounded-lg hover:bg-elevated text-secondary">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="openUserCard('${info.username}')" class="flex items-center gap-2.5 min-w-0 text-left">
+                        <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold text-[#121214] shrink-0" style="background-color:${info.color}">${info.name.charAt(0).toUpperCase()}</div>
+                        <div class="min-w-0 leading-tight">
+                            <div class="text-xs font-semibold text-primary truncate">@${info.username}</div>
+                            <div class="text-[11px] text-muted truncate">${info.online ? 'çevrimiçi · ' : ''}${escapeHTML(info.status)}</div>
+                        </div>
+                    </button>
+                </div>
+                <button onclick="toggleFriend('${info.username}')" class="text-[11px] px-2.5 py-1 rounded-full border ${isFriend ? 'border-[#e5a93c]/40 bg-accent-soft text-accent' : 'border-subtle text-secondary hover:text-primary'}">
+                    ${isFriend ? 'ekli' : 'arkadaş ekle'}
+                </button>
+            `;
+
+            const msgs = social.conversations[username] || [];
+            const msgContainer = document.getElementById('dm-messages');
+            if (msgs.length === 0) {
+                msgContainer.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center text-xs text-muted py-12">
+                    <i data-lucide="message-circle" class="w-8 h-8 mb-2 opacity-30"></i>
+                    <p>@${escapeHTML(username)} ile henüz mesaj yok.</p>
+                    <p class="mt-1 opacity-75">bir selam bırakabilirsin.</p>
+                </div>`;
+            } else {
+                msgContainer.innerHTML = msgs.map(m => {
+                    const isMe = m.from === 'me';
+                    const reactionsHtml = (m.reactions && m.reactions.length > 0)
+                        ? `<div class="flex flex-wrap gap-1 mt-1 ${isMe ? 'justify-end' : 'justify-start'}">
+                            ${m.reactions.map(r => `<span class="text-[11px] px-1.5 py-0.5 rounded-full bg-elevated border border-subtle">${r}</span>`).join('')}
+                        </div>`
+                        : '';
+                    return `
+                        <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} group">
+                            <div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-[13px] leading-relaxed ${isMe ? 'bg-accent text-[#121214] rounded-br-sm' : 'bg-elevated text-primary border border-subtle rounded-bl-sm'}">
+                                ${m.replyTo ? `<div class="text-[11px] mb-1 pb-1 border-b ${isMe ? 'border-black/15 text-black/70' : 'border-subtle text-muted'} italic truncate">“${escapeHTML(m.replyTo)}”</div>` : ''}
+                                <div>${applyInlineFormatting(m.text)}</div>
+                            </div>
+                            ${reactionsHtml}
+                            <div class="flex items-center gap-1.5 mt-1 px-1 text-[10px] text-muted">
+                                <span>${escapeHTML(m.time)}</span>
+                                <div class="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                                    <button onclick="reactDm('${m.id}', '❤️')" class="hover:scale-125 transition-transform">❤️</button>
+                                    <button onclick="reactDm('${m.id}', '😂')" class="hover:scale-125 transition-transform">😂</button>
+                                    <button onclick="reactDm('${m.id}', '🔥')" class="hover:scale-125 transition-transform">🔥</button>
+                                    <button onclick="setDmReply('${escapeHTML(m.text.slice(0, 40).replace(/'/g, ''))}')" class="hover:text-primary ml-1" title="Yanıtla">yanıtla</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+            lucide.createIcons();
+        };
+
+        window.setDmReply = function(text) {
+            dmReplyTarget = text;
+            document.getElementById('dm-reply-text').textContent = text;
+            document.getElementById('dm-reply-bar').classList.remove('hidden');
+            document.getElementById('dm-input').focus();
+        };
+
+        window.cancelDmReply = function() {
+            dmReplyTarget = null;
+            document.getElementById('dm-reply-bar').classList.add('hidden');
+        };
+
+        window.reactDm = function(msgId, emoji) {
+            const list = social.conversations[activeDmUser] || [];
+            const msg = list.find(m => m.id === msgId);
+            if (!msg) return;
+            if (!msg.reactions) msg.reactions = [];
+            if (msg.reactions.includes(emoji)) {
+                msg.reactions = msg.reactions.filter(r => r !== emoji);
+            } else {
+                msg.reactions.push(emoji);
+            }
+            saveSocial();
+            renderDmChat(activeDmUser);
+        };
+
+        window.insertDmSpoiler = function() {
+            const box = document.getElementById('dm-input');
+            const start = box.selectionStart;
+            const end = box.selectionEnd;
+            const selected = box.value.substring(start, end) || 'gizli';
+            box.setRangeText(`||${selected}||`, start, end, 'end');
+            box.focus();
+        };
+
+        window.sendDmMessage = function() {
+            const box = document.getElementById('dm-input');
+            const text = box.value.trim();
+            if (!text || !activeDmUser) return;
+            const targetUser = activeDmUser;
+            if (!social.conversations[targetUser]) social.conversations[targetUser] = [];
+
+            const now = new Date();
+            const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            social.conversations[targetUser].push({
+                id: 'dm' + Date.now(),
+                from: 'me',
+                text,
+                time,
+                replyTo: dmReplyTarget,
+                reactions: []
+            });
+            box.value = '';
+            cancelDmReply();
+            saveSocial();
+            renderDmLeftPane();
+            renderDmChat(targetUser);
+
+            // Realistic simulated auto-reply
+            const typingEl = document.getElementById('dm-typing');
+            typingEl.textContent = `@${targetUser} yazıyor...`;
+            typingEl.classList.remove('hidden');
+            setTimeout(() => {
+                typingEl.classList.add('hidden');
+                const reply = AUTO_REPLIES[Math.floor(Math.random() * AUTO_REPLIES.length)];
+                const rNow = new Date();
+                const rTime = `${String(rNow.getHours()).padStart(2, '0')}:${String(rNow.getMinutes()).padStart(2, '0')}`;
+                social.conversations[targetUser].push({
+                    id: 'dm' + Date.now() + 'r',
+                    from: targetUser,
+                    text: reply,
+                    time: rTime,
+                    reactions: []
+                });
+                const dmOpen = !document.getElementById('dm-modal').classList.contains('hidden');
+                if (!dmOpen || activeDmUser !== targetUser) {
+                    social.unread[targetUser] = (social.unread[targetUser] || 0) + 1;
+                }
+                saveSocial();
+                updateDmBadges();
+                if (dmOpen) {
+                    renderDmLeftPane();
+                    if (activeDmUser === targetUser) renderDmChat(targetUser);
+                }
+            }, 1300 + Math.random() * 900);
+        };
+
+        // ---- INTERACTIONS ----
+        window.selectTopic = function(id) {
+            activeTopicId = id;
+            renderTopicsList();
+            renderActiveTopic();
+            closeDrawer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.setTopicFilter = function(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                const active = btn.dataset.filter === filter;
+                btn.classList.toggle('border-[#e5a93c]', active);
+                btn.classList.toggle('text-primary', active);
+                btn.classList.toggle('border-transparent', !active);
+                btn.classList.toggle('text-secondary', !active);
+            });
+            renderTopicsList();
+        };
+
+        window.handleSearch = function(val) {
+            searchQuery = val;
+            renderTopicsList();
+        };
+
+        window.quickFilterTag = function(tag) {
+            const input = document.getElementById('search-input');
+            if (input) input.value = tag;
+            searchQuery = tag;
+            renderTopicsList();
+            showToast(`"${tag}" etiketine göre filtrelendi`);
+        };
+
+        window.resetView = function(e) {
+            e.preventDefault();
+            searchQuery = '';
+            const input = document.getElementById('search-input');
+            if (input) input.value = '';
+            setTopicFilter('akis');
+        };
+
+        window.toggleTopicFlag = function(id, flag) {
+            const t = topics.find(x => x.id === id);
+            if (!t) return;
+            t[flag] = !t[flag];
+            saveTopics();
+            renderTopicsList();
+            renderActiveTopic();
+        };
+
+        window.reactEntry = function(topicId, entryId, type) {
+            const t = topics.find(x => x.id === topicId);
+            const e = t?.entries.find(x => x.id === entryId);
+            if (!e) return;
+            e[type] = (e[type] || 0) + 1;
+            saveTopics();
+            renderActiveTopic();
+        };
+
+        window.toggleBookmark = function(topicId, entryId) {
+            const t = topics.find(x => x.id === topicId);
+            const e = t?.entries.find(x => x.id === entryId);
+            if (!e) return;
+            e.bookmarked = !e.bookmarked;
+            saveTopics();
+            renderActiveTopic();
+            showToast(e.bookmarked ? 'yer imlerine eklendi' : 'yer imlerinden kaldırıldı');
+        };
+
+        window.quoteEntry = function(author, snippet) {
+            const box = document.getElementById('entry-input');
+            const prefix = `> @${author}: ${snippet}...\n\n`;
+            box.value = prefix + box.value;
+            box.focus();
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        window.insertFormat = function(type) {
+            const box = document.getElementById('entry-input');
+            const start = box.selectionStart;
+            const end = box.selectionEnd;
+            const selected = box.value.substring(start, end) || 'metin';
+            let replacement = selected;
+            if (type === 'bold') replacement = `**${selected}**`;
+            if (type === 'italic') replacement = `*${selected}*`;
+            if (type === 'quote') replacement = `\n> ${selected}\n`;
+            if (type === 'spoiler') replacement = `||${selected}||`;
+            box.setRangeText(replacement, start, end, 'end');
+            box.focus();
+        };
+
+        window.submitEntry = function() {
+            const box = document.getElementById('entry-input');
+            const text = box.value.trim();
+            if (!text) {
+                showToast('önce bir şeyler yaz kanka');
+                return;
+            }
+            const topic = topics.find(t => t.id === activeTopicId);
+            if (!topic) return;
+
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+
+            topic.entries.push({
+                id: 'e' + Date.now(),
+                author: profile.name,
+                time: `bugün ${hh}:${mm}`,
+                text,
+                agreed: 0,
+                laughed: 0,
+                bookmarked: false
+            });
+            topic.updatedAt = Date.now();
+            box.value = '';
+            saveTopics();
+            renderTopicsList();
+            renderActiveTopic();
+            showToast('notun bırakıldı');
+        };
+
+        // ---- MODALS ----
+        window.openNewTopicModal = function() {
+            document.getElementById('new-topic-modal').classList.remove('hidden');
+            document.getElementById('new-topic-modal').classList.add('flex');
+            document.getElementById('new-topic-title').focus();
+        };
+
+        window.closeNewTopicModal = function() {
+            document.getElementById('new-topic-modal').classList.add('hidden');
+            document.getElementById('new-topic-modal').classList.remove('flex');
+        };
+
+        window.createTopic = function() {
+            const title = document.getElementById('new-topic-title').value.trim();
+            const firstEntry = document.getElementById('new-topic-entry').value.trim();
+            const pinned = document.getElementById('new-topic-pin').checked;
+
+            if (!title || !firstEntry) {
+                showToast('başlık ve ilk not boş bırakılamaz');
+                return;
+            }
+
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+
+            const newTopic = {
+                id: 't' + Date.now(),
+                title,
+                pinned,
+                followed: true,
+                favorited: false,
+                updatedAt: Date.now(),
+                entries: [
+                    {
+                        id: 'e' + Date.now(),
+                        author: profile.name,
+                        time: `bugün ${hh}:${mm}`,
+                        text: firstEntry,
+                        agreed: 0,
+                        laughed: 0,
+                        bookmarked: false
+                    }
+                ]
+            };
+
+            topics.unshift(newTopic);
+            activeTopicId = newTopic.id;
+            saveTopics();
+
+            document.getElementById('new-topic-title').value = '';
+            document.getElementById('new-topic-entry').value = '';
+            document.getElementById('new-topic-pin').checked = false;
+            closeNewTopicModal();
+            renderTopicsList();
+            renderActiveTopic();
+            showToast('yeni başlık açıldı');
+        };
+
+        window.openProfileModal = function() {
+            document.getElementById('profile-name-input').value = profile.name;
+            document.getElementById('profile-status-input').value = profile.status;
+            document.getElementById('profile-modal').classList.remove('hidden');
+            document.getElementById('profile-modal').classList.add('flex');
+        };
+
+        window.closeProfileModal = function() {
+            document.getElementById('profile-modal').classList.add('hidden');
+            document.getElementById('profile-modal').classList.remove('flex');
+        };
+
+        window.saveProfile = function() {
+            const name = document.getElementById('profile-name-input').value.trim();
+            const status = document.getElementById('profile-status-input').value.trim();
+            if (name) profile.name = name;
+            profile.status = status || 'buralarda';
+            saveProfileStorage();
+            renderProfileHeader();
+            renderAroundList();
+            closeProfileModal();
+            showToast('profil güncellendi');
+        };
+
+        // ---- NOTIFICATIONS & THEME ----
+        window.toggleNotifications = function() {
+            document.getElementById('notif-dropdown').classList.toggle('hidden');
+        };
+
+        window.clearNotifications = function() {
+            notifications = [];
+            renderNotifications();
+        };
+
+        window.toggleTheme = function() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+            const icon = document.getElementById('theme-icon');
+            icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            lucide.createIcons();
+        };
+
+        function initTheme() {
+            const saved = localStorage.getItem(STORAGE_KEY_THEME);
+            const isDark = saved ? saved === 'dark' : true;
+            document.documentElement.classList.toggle('dark', isDark);
+            document.getElementById('theme-icon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        }
+
+        // ---- MOBILE DRAWER ----
+        window.toggleDrawer = function() {
+            const sidebar = document.getElementById('topics-sidebar');
+            const backdrop = document.getElementById('mobile-backdrop');
+            const open = !sidebar.classList.contains('-translate-x-full');
+            if (open) {
+                closeDrawer();
+            } else {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            }
+        };
+
+        window.closeDrawer = function() {
+            document.getElementById('topics-sidebar').classList.add('-translate-x-full');
+            document.getElementById('mobile-backdrop').classList.add('hidden');
+        };
+
+        // ---- TOAST ----
+        let toastTimer = null;
+        window.showToast = function(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }, 2400);
+        };
+
+        // Close notification dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const dd = document.getElementById('notif-dropdown');
+            if (!dd.classList.contains('hidden') && !e.target.closest('#notif-dropdown') && !e.target.closest('[title="Bildirimler"]')) {
+                dd.classList.add('hidden');
+            }
+        });
+
+        // ---- INIT ----
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            renderProfileHeader();
+            renderTopicsList();
+            renderActiveTopic();
+            renderAroundList();
+            renderNotifications();
+            updateDmBadges();
+        });
+    </script>
+
+    <!-- Firebase Realtime Sync Module (Optional Cloud Mode / Auto-detects __firebase_config or pasted config) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const CONFIG_KEY = 'arkaoda_firebase_config_v1';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'arkaoda-priv';
+
+        function setSyncBadge(online, text) {
+            const dot = document.getElementById('sync-status-dot');
+            const label = document.getElementById('sync-status-label');
+            if (dot) dot.className = `w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-amber-500'}`;
+            if (label) label.textContent = text;
+        }
+
+        function getActiveConfig() {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try { return JSON.parse(__firebase_config); } catch (e) {}
+            }
+            try {
+                const raw = localStorage.getItem(CONFIG_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return null;
+        }
+
+        async function initCloudSync() {
+            const config = getActiveConfig();
+            if (!config || !config.apiKey || !config.projectId) {
+                setSyncBadge(false, 'yerel mod (bağlı değil)');
+                return;
+            }
+            try {
+                const app = initializeApp(config);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) return;
+
+                setSyncBadge(true, 'canlı senkron aktif');
+
+                // Strict Firestore Path: /artifacts/{appId}/public/data/topics
+                const topicsCol = collection(db, 'artifacts', appId, 'public', 'data', 'topics');
+                onSnapshot(topicsCol, (snapshot) => {
+                    if (snapshot.empty) {
+                        // Seed initial topics once if empty
+                        topics.forEach(t => {
+                            setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'topics', t.id), t).catch(() => {});
+                        });
+                        return;
+                    }
+                    const remoteTopics = [];
+                    snapshot.forEach(d => remoteTopics.push(d.data()));
+                    remoteTopics.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                    topics = remoteTopics;
+                    if (!topics.find(t => t.id === activeTopicId) && topics[0]) {
+                        activeTopicId = topics[0].id;
+                    }
+                    renderTopicsList();
+                    renderActiveTopic();
+                }, (err) => {
+                    console.error('Topics sync error:', err);
+                    setSyncBadge(false, 'bağlantı hatası');
+                });
+
+                // Hook saveTopics to push active/all changes to Firestore
+                const origSaveTopics = window.saveTopics;
+                window.saveTopics = function() {
+                    if (typeof origSaveTopics === 'function') origSaveTopics();
+                    if (!currentUser || !db) return;
+                    const active = topics.find(t => t.id === activeTopicId);
+                    if (active) {
+                        setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'topics', active.id), active).catch(e => console.error(e));
+                    }
+                };
+
+                // Strict Firestore Path: /artifacts/{appId}/public/data/dms
+                const dmDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'social_state', 'shared');
+                onSnapshot(dmDocRef, (snap) => {
+                    if (!snap.exists()) {
+                        setDoc(dmDocRef, social).catch(() => {});
+                        return;
+                    }
+                    const remoteSocial = snap.data();
+                    if (remoteSocial && remoteSocial.conversations) {
+                        social = remoteSocial;
+                        updateDmBadges();
+                        renderAroundList();
+                        const dmOpen = !document.getElementById('dm-modal').classList.contains('hidden');
+                        if (dmOpen) {
+                            renderDmLeftPane();
+                            if (activeDmUser) renderDmChat(activeDmUser);
+                        }
+                    }
+                }, (err) => console.error('DM sync error:', err));
+
+                const origSaveSocial = window.saveSocial;
+                window.saveSocial = function() {
+                    if (typeof origSaveSocial === 'function') origSaveSocial();
+                    if (!currentUser || !db) return;
+                    setDoc(dmDocRef, social).catch(e => console.error(e));
+                };
+
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                setSyncBadge(false, 'yapılandırma hatalı');
+            }
+        }
+
+        window.openCloudSetupModal = function() {
+            const existing = localStorage.getItem(CONFIG_KEY);
+            if (existing) document.getElementById('firebase-config-input').value = existing;
+            document.getElementById('cloud-config-error').classList.add('hidden');
+            const m = document.getElementById('cloud-setup-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.closeCloudSetupModal = function() {
+            const m = document.getElementById('cloud-setup-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+
+        window.saveCloudConfig = function() {
+            const raw = document.getElementById('firebase-config-input').value.trim();
+            const errEl = document.getElementById('cloud-config-error');
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed.apiKey || !parsed.projectId) {
+                    throw new Error('apiKey ve projectId alanları zorunlu.');
+                }
+                localStorage.setItem(CONFIG_KEY, JSON.stringify(parsed));
+                errEl.classList.add('hidden');
+                closeCloudSetupModal();
+                showToast('bulut bağlantısı kaydedildi, bağlanıyor...');
+                initCloudSync();
+            } catch (e) {
+                errEl.textContent = 'Geçerli bir JSON girin: ' + e.message;
+                errEl.classList.remove('hidden');
+            }
+        };
+
+        window.disconnectCloud = function() {
+            localStorage.removeItem(CONFIG_KEY);
+            closeCloudSetupModal();
+            setSyncBadge(false, 'yerel mod');
+            showToast('yerel moda dönüldü');
+        };
+
+        initCloudSync();
+    </script>
+</body>
+</html>
